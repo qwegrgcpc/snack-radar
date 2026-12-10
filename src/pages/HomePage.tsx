@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Cookie, Loader2, LogOut, RefreshCw } from 'lucide-react'
+import { AlertTriangle, Camera, Cookie, Loader2, LogOut, RefreshCw } from 'lucide-react'
+import { useOutletContext } from 'react-router-dom'
+import type { AppShellOutletContext } from '../components/AppShell'
 import ItemCard from '../components/ItemCard'
 import ItemFormModal from '../components/ItemFormModal'
 import OpenItemModal from '../components/OpenItemModal'
@@ -15,6 +17,7 @@ import { formatLocalDate, getDaysLeft, sortItemsByExpiry } from '../utils/expiry
 type FilterTab = 'all' | 'urgent' | 'opened'
 
 export default function HomePage() {
+  const { openBatchScan } = useOutletContext<AppShellOutletContext>()
   const { signOut } = useAuth()
   const { data: items = [], isPending, error, refetch } = useActiveItems()
   const markConsumed = useMarkItemConsumed()
@@ -112,15 +115,25 @@ export default function HomePage() {
                   : `共 ${sortedItems.length} 項零食，目前都很新鮮`}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            aria-label="登出"
-            title="登出"
-            className="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
-          >
-            <LogOut size={18} aria-hidden />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={openBatchScan}
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 active:scale-95"
+            >
+              <Camera size={15} aria-hidden />
+              <span>AI 拍照入庫</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              aria-label="登出"
+              title="登出"
+              className="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            >
+              <LogOut size={18} aria-hidden />
+            </button>
+          </div>
         </div>
 
         <div

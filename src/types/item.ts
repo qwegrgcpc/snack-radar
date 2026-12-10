@@ -3,21 +3,35 @@ import { z } from 'zod'
 export type ItemStatus = 'active' | 'consumed' | 'discarded'
 export type HouseholdRole = 'owner' | 'member'
 
-export const SNACK_CATEGORIES = [
+export const AI_SNACK_CATEGORIES = [
   { value: 'snack', label: '零食餅乾' },
-  { value: 'candy', label: '糖果巧克力' },
-  { value: 'beverage', label: '飲料沖泡' },
-  { value: 'baked', label: '麵包糕點' },
-  { value: 'nuts', label: '堅果果乾' },
-  { value: 'instant', label: '泡麵點心' },
+  { value: 'drink', label: '飲料沖泡' },
+  { value: 'instant_food', label: '泡麵即食' },
   { value: 'other', label: '其他' },
 ] as const
 
+export const SNACK_CATEGORIES = [
+  { value: 'snack', label: '零食餅乾' },
+  { value: 'drink', label: '飲料沖泡' },
+  { value: 'instant_food', label: '泡麵即食' },
+  { value: 'candy', label: '糖果巧克力' },
+  { value: 'baked', label: '麵包糕點' },
+  { value: 'nuts', label: '堅果果乾' },
+  { value: 'other', label: '其他' },
+] as const
+
+const EXTRA_CATEGORY_LABELS: Record<string, string> = {
+  beverage: '飲料沖泡',
+  instant: '泡麵點心',
+}
+
 export type SnackCategoryValue = (typeof SNACK_CATEGORIES)[number]['value']
+export type AiSnackCategoryValue = (typeof AI_SNACK_CATEGORIES)[number]['value']
 
 export function getCategoryLabel(category: string): string {
   const found = SNACK_CATEGORIES.find((c) => c.value === category)
-  return found ? found.label : category
+  if (found) return found.label
+  return EXTRA_CATEGORY_LABELS[category] ?? category
 }
 
 export interface Household {
@@ -57,6 +71,7 @@ export interface FoodItem {
 }
 
 export const itemStatusSchema = z.enum(['active', 'consumed', 'discarded'])
+export const aiCategorySchema = z.enum(['snack', 'drink', 'instant_food', 'other'])
 
 const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '請輸入有效日期')
 
@@ -87,6 +102,21 @@ export const updateItemSchema = itemFormSchema.partial().extend({
   resolved_at: z.string().nullable().optional(),
 })
 
+/** AI 拍照辨識回傳單筆品項 Schema */
+export const parsedSnackItemSchema = z.object({
+  name: z.string().trim().min(1, '品名不可為空').max(50, '品名最多 50 字'),
+  category: aiCategorySchema,
+  quantity: z.number().positive('數量需大於 0'),
+  unit: z.string().trim().min(1, '單位不可為空').max(10, '單位最多 10 字'),
+  expiry_date: dateString.nullable(),
+  suggested_opened_days: z.number().int().positive().max(365),
+})
+
+export const parseSnackImageResponseSchema = z.object({
+  items: z.array(parsedSnackItemSchema),
+})
+
 export type ItemFormInput = z.input<typeof itemFormSchema>
 export type CreateItemInput = z.output<typeof createItemSchema>
 export type UpdateItemInput = z.output<typeof updateItemSchema>
+export type ParsedSnackItem = z.output<typeof parsedSnackItemSchema>

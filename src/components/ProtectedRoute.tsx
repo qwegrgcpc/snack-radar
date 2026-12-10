@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react'
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useOutletContext } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import type { AppShellOutletContext } from './AppShell'
 
 function FullScreenLoading() {
   return (
@@ -11,6 +12,7 @@ function FullScreenLoading() {
 }
 
 export default function ProtectedRoute() {
+  const outletContext = useOutletContext<AppShellOutletContext>()
   const {
     user,
     authLoading,
@@ -53,5 +55,5 @@ export default function ProtectedRoute() {
     )
   }
 
-  return <Outlet />
+  return <Outlet context={outletContext} />
 }

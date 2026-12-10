@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Trash2, X } from 'lucide-react'
+import { Camera, ChevronRight, Trash2, X } from 'lucide-react'
 import { useCreateItem, useDeleteItem, useUpdateItem } from '../hooks/useItems'
 import {
   SNACK_CATEGORIES,
@@ -14,6 +14,7 @@ interface ItemFormModalProps {
   editingItem?: FoodItem | null
   onClose: () => void
   onSuccess?: (message: string) => void
+  onSwitchToBatchScan?: () => void
 }
 
 const QUICK_EXPIRY_OPTIONS = [
@@ -27,10 +28,12 @@ function ItemFormModalContent({
   editingItem,
   onClose,
   onSuccess,
+  onSwitchToBatchScan,
 }: {
   editingItem: FoodItem | null
   onClose: () => void
   onSuccess?: (message: string) => void
+  onSwitchToBatchScan?: () => void
 }) {
   const createItem = useCreateItem()
   const updateItem = useUpdateItem()
@@ -150,6 +153,27 @@ function ItemFormModalContent({
             <X size={20} aria-hidden />
           </button>
         </div>
+
+        {!isEditMode && onSwitchToBatchScan && (
+          <button
+            type="button"
+            onClick={onSwitchToBatchScan}
+            className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-3 text-left transition-colors hover:bg-emerald-50 active:scale-[0.99]"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs">
+              <Camera size={20} aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-emerald-950">
+                📷 拍照／選圖 AI 批次辨識
+              </p>
+              <p className="mt-0.5 text-[11px] text-emerald-700">
+                一次拍多包零食，自動帶入品名與清晰效期
+              </p>
+            </div>
+            <ChevronRight size={18} className="shrink-0 text-emerald-600" aria-hidden />
+          </button>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <label className="block text-sm font-medium text-slate-700">
@@ -317,6 +341,7 @@ export default function ItemFormModal({
   editingItem = null,
   onClose,
   onSuccess,
+  onSwitchToBatchScan,
 }: ItemFormModalProps) {
   if (!isOpen) return null
   return (
@@ -325,6 +350,7 @@ export default function ItemFormModal({
       editingItem={editingItem}
       onClose={onClose}
       onSuccess={onSuccess}
+      onSwitchToBatchScan={onSwitchToBatchScan}
     />
   )
 }

@@ -71,6 +71,36 @@ export function useCreateItem() {
   })
 }
 
+export function useCreateItemsBatch() {
+  const queryClient = useQueryClient()
+  const { activeHouseholdId, user } = useAuth()
+
+  return useMutation({
+    mutationFn: async (inputs: ItemFormInput[]): Promise<FoodItem[]> => {
+      if (!activeHouseholdId || !user) {
+        throw new Error('尚未載入零食櫃群組，請稍後再試')
+      }
+      if (inputs.length === 0) {
+        throw new Error('請至少勾選一筆要入庫的零食')
+      }
+
+      const rows = inputs.map((input) => ({
+        ...createItemSchema.parse(input),
+        household_id: activeHouseholdId,
+        created_by: user.id,
+      }))
+
+      const { data, error } = await supabase.from('items').insert(rows).select('*')
+
+      if (error) throw new Error(error.message)
+      return (data as FoodItem[]).map(normalizeFoodItem)
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: itemKeys.all(activeHouseholdId) })
+    },
+  })
+}
+
 export function useUpdateItem() {
   const queryClient = useQueryClient()
   const { activeHouseholdId } = useAuth()
