@@ -3,6 +3,23 @@ import { z } from 'zod'
 export type ItemStatus = 'active' | 'consumed' | 'discarded'
 export type HouseholdRole = 'owner' | 'member'
 
+export const SNACK_CATEGORIES = [
+  { value: 'snack', label: '零食餅乾' },
+  { value: 'candy', label: '糖果巧克力' },
+  { value: 'beverage', label: '飲料沖泡' },
+  { value: 'baked', label: '麵包糕點' },
+  { value: 'nuts', label: '堅果果乾' },
+  { value: 'instant', label: '泡麵點心' },
+  { value: 'other', label: '其他' },
+] as const
+
+export type SnackCategoryValue = (typeof SNACK_CATEGORIES)[number]['value']
+
+export function getCategoryLabel(category: string): string {
+  const found = SNACK_CATEGORIES.find((c) => c.value === category)
+  return found ? found.label : category
+}
+
 export interface Household {
   id: string
   name: string
@@ -67,6 +84,7 @@ export const createItemSchema = itemFormSchema
 
 export const updateItemSchema = itemFormSchema.partial().extend({
   status: itemStatusSchema.optional(),
+  resolved_at: z.string().nullable().optional(),
 })
 
 export type ItemFormInput = z.input<typeof itemFormSchema>
