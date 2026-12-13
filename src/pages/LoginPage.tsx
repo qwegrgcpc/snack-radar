@@ -59,7 +59,7 @@ export default function LoginPage() {
   return (
     <section className="flex min-h-dvh flex-col justify-center p-6">
       <h1 className="text-2xl font-bold">{mode === 'signin' ? '登入' : '註冊'}</h1>
-      <p className="mt-1 text-sm text-slate-500">零食櫃雷達：買了不再忘記吃</p>
+      <p className="mt-1 text-sm text-slate-500">零食雷達：買了不再忘記吃</p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block text-sm font-medium text-slate-700">
